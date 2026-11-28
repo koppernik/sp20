@@ -1,5 +1,5 @@
 // Офлайн-режим «Тропы нагрузок»: страница — сначала из сети (чтобы приходили обновления), иначе из кэша.
-const CACHE = 'sp20-v1';
+const CACHE = 'sp20-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
