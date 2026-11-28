@@ -113,7 +113,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;min-height:84px;b
 @keyframes bob{50%{transform:translateY(-4px)}}
 .who svg{animation:bob 3.2s ease-in-out infinite}.who+.who svg{animation-delay:-1.6s}
 
-/* шишки: стройка, экзамен, магазин, темы */
+/* орешки: стройка, экзамен, магазин, темы */
 :root{--trail:rgba(255,255,255,.85)}
 .onbg{color:var(--ink)}
 .lvn small{color:var(--muted);font-weight:500}
@@ -273,7 +273,8 @@ const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 const unlocked=i=>i>=LV.length?false:i===0||(S.lv[LV[i-1].id]?.stars||0)>=1||!!S.lv[LV[i].id]||LV[i].qs.some(a=>S.q[a[0]]);
 const learned=L=>L.qs.filter(a=>S.q[a[0]]&&S.q[a[0]].last===1).length;
 const repList=()=>Object.keys(Q).filter(id=>S.q[id]&&S.q[id].last===0);
-const nutChip=()=>`<span class="chip" title="Шишки за верные ответы">${NUT} <span class="nutc">${nuts()}</span></span>`;
+const nutChip=()=>`<span class="chip" title="Орешки за верные ответы">${NUT} <span class="nutc">${nuts()}</span></span>`;
+const nw=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'орешек':a>=2&&a<=4&&(b<12||b>14)?'орешка':'орешков')};
 function updNuts(){document.querySelectorAll('.nutc').forEach(e=>e.textContent=nuts());const h=$('#hrow');if(h)hintState()}
 function syncText(){return sync==='cloud'?'сохранено в облаке':sync==='err'?'облако недоступно, сохранено тут':'сохранено на этом устройстве'}
 function syncChip(){const c=$('#sync');if(c)c.textContent=syncText()}
@@ -302,12 +303,12 @@ function renderMap(){view='map';stopTimer();applySkin();
  app.innerHTML=`
  <div class="top"><h1 class="onbg">Тропа нагрузок · СП 20</h1>${nutChip()}<span class="chip"><small id="sync">${syncText()}</small></span></div>
  <div class="hero">
-  <div class="who"><div class="bub">${first?'Привет! Я <b>Белка</b>, расчётчица. На островах почти 800 вопросов по СП. За каждый верный ответ — шишка: трать их на подсказки, стройку и обновки.':done===LV.length?'Все разделы приняты! Теперь гоняй замечания, достраивай объект и иди на экзамен ко Льву.':'Каждый заход — 10 вопросов: сначала новые, плюс пара старых ошибок. Шишки копи на стройку!'}</div>${sq()}</div>
-  <div class="who"><div class="bub"><b>Лев</b>, главный проверяющий: ${S.exam.passes?'экзамен сдан ('+S.exam.best+' %). Уважаю.':done?'принято разделов — '+done+' из '+LV.length+'. Экзамен — когда будешь готова.':'60 % верных — принимаю раздел. Меньше — на доработку.'}</div>${li()}</div>
+  <div class="who"><div class="bub">${first?'Привет! Я <b>Белка</b>, расчётчица. На островах почти 800 вопросов по СП. За каждый верный ответ — орешек: трать их на подсказки, стройку и обновки.':done===LV.length?'Все разделы приняты! Теперь гоняй замечания, достраивай объект и иди на экзамен ко Льву.':'Каждый заход — 10 вопросов: сначала новые, плюс пара старых ошибок. Орешки копи на стройку!'}</div>${sq()}</div>
+  <div class="who"><div class="bub"><b>Лев</b>, главный проверяющий: ${S.exam.passes?'экзамен сдан ('+S.exam.best+' %). Уважаю.':done?'принято разделов — '+done+' из '+LV.length+'. Экзамен — по готовности.':'60 % верных — принимаю раздел. Меньше — на доработку.'}</div>${li()}</div>
  </div>
  <section class="build card"><div class="bhead"><h2>Стройка Белки</h2><span class="hint">этап ${nb} из ${STAGES.length}</span></div>
   <div class="bpic">${buildSVG(nb)}</div>
-  ${st?`<div class="row"><button class="btn" id="bld" ${nuts()>=st[1]?'':'disabled'}>Построить: ${st[0]} · ${NUT} ${st[1]}</button><span class="hint">${nuts()>=st[1]?'Шишек хватает!':'Нужно ещё '+(st[1]-nuts())+' шишек'}</span></div>`:'<p class="hint" style="margin:8px 0 0"><b>Объект сдан!</b> Лев подписал акт ввода в эксплуатацию.</p>'}
+  ${st?`<div class="row"><button class="btn" id="bld" ${nuts()>=st[1]?'':'disabled'}>Построить: ${st[0]} · ${NUT} ${st[1]}</button><span class="hint">${nuts()>=st[1]?'Орешков хватает!':'Нужно ещё '+nw(st[1]-nuts())}</span></div>`:'<p class="hint" style="margin:8px 0 0"><b>Объект сдан!</b> Лев подписал акт ввода в эксплуатацию.</p>'}
  </section>
  <div class="map" id="map"><svg class="trail" id="trail" aria-hidden="true"></svg>
  ${LV.map((L,i)=>{const s2=S.lv[L.id]?.stars||0,open=unlocked(i);return `<button class="node" data-lv="${i}" ${open?'':'disabled'} style="--c:${L.c}">
@@ -315,15 +316,15 @@ function renderMap(){view='map';stopTimer();applySkin();
    <span class="ntx"><strong>${i+1}. ${L.name}</strong><span>${L.sub} · изучено ${learned(L)} из ${L.qs.length}</span><span class="lp"><i style="width:${learned(L)/L.qs.length*100}%;background:${L.c}"></i></span><span class="stars" aria-label="${s2} из 3 звёзд">${stars(s2)}</span></span></button>`}).join('')}
  </div>
  <section class="card exam">
-  <div class="ex1">${li().replace('<svg','<svg class="exl"')}<div><h2>Экзамен у Льва</h2><p class="hint" style="margin:2px 0 0">${EXAM_N} вопросов со всех островов, ${EXAM_MIN} минут, без подсказок. Нужно ${EXAM_PASS} % — тогда «Положительное заключение» и ${EXAM_PRIZE} шишек в награду.${S.exam.tries?' Попыток: '+S.exam.tries+', лучший результат: '+S.exam.best+' %.':''}</p></div></div>
-  <div class="row"><button class="btn" id="exm" ${nuts()>=EXAM_COST?'':'disabled'}>Сдавать · ${NUT} ${EXAM_COST}</button>${nuts()<EXAM_COST?'<span class="hint">Нужно '+EXAM_COST+' шишек</span>':''}</div>
+  <div class="ex1">${li().replace('<svg','<svg class="exl"')}<div><h2>Экзамен у Льва</h2><p class="hint" style="margin:2px 0 0">${EXAM_N} вопросов со всех островов, ${EXAM_MIN} минут, без подсказок. Нужно ${EXAM_PASS} % — тогда «Положительное заключение» и ${EXAM_PRIZE} орешков в награду.${S.exam.tries?' Попыток: '+S.exam.tries+', лучший результат: '+S.exam.best+' %.':''}</p></div></div>
+  <div class="row"><button class="btn" id="exm" ${nuts()>=EXAM_COST?'':'disabled'}>Сдавать · ${NUT} ${EXAM_COST}</button>${nuts()<EXAM_COST?'<span class="hint">Нужно '+nw(EXAM_COST)+'</span>':''}</div>
  </section>
  <div class="tools">
   <button class="btn" id="rep" ${rep?'':'disabled'}>Разобрать замечания${rep?' ('+rep+')':''}</button>
   <button class="btn ghost" id="shop">Магазин Белки</button>
   <button class="btn ghost" id="xfer">Перенос прогресса</button>
  </div>
- <p class="note onbg">Вопросы составлены по тексту СП 20.13330.2016 (переиздание 2018 г.) без последующих изменений, у каждого ответа есть ссылка на пункт. Прогресс хранится на этом телефоне; чтобы перенести его на другое устройство, нажми «Перенос прогресса». «Замечания» — вопросы, на которые ты в последний раз ответила неверно.</p>`;
+ <p class="note onbg">Вопросы составлены по тексту СП 20.13330.2016 (переиздание 2018 г.) без последующих изменений, у каждого ответа есть ссылка на пункт. Прогресс хранится на этом телефоне; чтобы перенести его на другое устройство, нажми «Перенос прогресса». «Замечания» — вопросы, в которых последний ответ был неверным.</p>`;
  app.querySelectorAll('.node').forEach(b=>b.onclick=()=>start(+b.dataset.lv));
  $('#rep').onclick=()=>startRep();$('#xfer').onclick=openSheet;$('#shop').onclick=renderShop;$('#exm').onclick=startExam;
  const bb=$('#bld');if(bb)bb.onclick=()=>{const s3=STAGES[S.build];if(s3&&spend(s3[1])){S.build++;save();renderMap();const pic=$('.bpic');if(pic){pic.classList.add('grow');pic.scrollIntoView({block:'center',behavior:'smooth'})}}};
@@ -341,7 +342,7 @@ function preview(it){if(it.slot==='helmet')return sq(it.val);if(it.slot==='lion'
  return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="sk_${it.val}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect x="6" y="6" width="108" height="108" rx="18" fill="url(#sk_${it.val})"/>${it.val==='night'?'<circle cx="86" cy="32" r="12" fill="#f4e7b0"/><circle cx="92" cy="28" r="10" fill="#0f1c3a"/>'+[[24,30],[46,20],[60,44],[30,60],[92,62]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#fff"/>`).join(''):it.val==='winter'?[[24,28],[52,40],[84,22],[34,70],[70,64],[94,84],[20,96],[58,92]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#fff" stroke="#b9d4e6"/>`).join(''):'<circle cx="84" cy="34" r="14" fill="#ffd54a"/>'}<path d="M6 92q30-20 54 0t54-4v30H6z" fill="${it.val==='winter'?'#ffffff':it.val==='night'?'#24365e':'#7cc36b'}"/><circle cx="40" cy="88" r="6" fill="#f07a2b"/></svg>`}
 function renderShop(){view='shop';
  const groups=[['helmet','Каски для Белки'],['lion','Аксессуары для Льва'],['skin','Оформление карты']];
- app.innerHTML=`<div class="bar"><button class="btn ghost" id="back">← Карта</button><span class="lvn onbg">Магазин Белки<br><small>Покупай за шишки, надевай что нравится</small></span>${nutChip()}</div>
+ app.innerHTML=`<div class="bar"><button class="btn ghost" id="back">← Карта</button><span class="lvn onbg">Магазин Белки<br><small>Покупай за орешки, надевай что нравится</small></span>${nutChip()}</div>
  ${groups.map(([sl,t])=>`<h2 class="sh onbg">${t}</h2><div class="shop">${SHOP.filter(x=>x.slot===sl).map(it=>{const own=S.own.indexOf(it.id)>=0,on=S.eq[sl]===it.val;
   return `<div class="item card${on?' on':''}"><div class="pv">${preview(it)}</div><b>${it.name}</b><button class="btn${own?' ghost':''}" data-id="${it.id}" ${on||(!own&&nuts()<it.cost)?'disabled':''}>${on?'Выбрано ✓':own?'Выбрать':'Купить · '+NUT+' '+it.cost}</button></div>`}).join('')}</div>`).join('')}
  <p class="msg" id="shopm" aria-live="polite"></p>`;
@@ -434,12 +435,12 @@ function done(q,ok,right){const r=S.q[q.id]||{ok:0,bad:0,last:0,t:0};
  if(ok){r.ok++;P.ok++;S.earn++}else{r.bad++;if(P.miss)P.miss.push(q.id)}r.last=ok?1:0;r.t=Date.now();S.q[q.id]=r;save();updNuts();
  const h=$('#hrow');if(h)h.remove();
  const fb=$('#fb'),last=P.i+1>=P.list.length;
- fb.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?sq():li()}<div><h3>${ok?'Верно! +1 шишка':'Замечание проверяющего'}</h3>${ok?'':'<p>Правильно: <b id="rt"></b></p>'}<p id="ex"></p><span class="ref" id="rf"></span></div></div>
+ fb.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?sq():li()}<div><h3>${ok?'Верно! +1 орешек':'Замечание проверяющего'}</h3>${ok?'':'<p>Правильно: <b id="rt"></b></p>'}<p id="ex"></p><span class="ref" id="rf"></span></div></div>
  <div class="row"><button class="btn" id="nx">${!last?'Дальше →':P.mode==='exam'?'К заключению':'К вердикту Льва'}</button></div>`;
  if(!ok)$('#rt').textContent=right;$('#ex').textContent=q.ex||'';$('#rf').textContent=q.r;
  const nx=$('#nx');if(ok)nx.classList.add('okb');nx.onclick=()=>{P.i++;if(P.i<P.list.length)renderQ();else if(P.mode==='exam')finishExam(false);else finish()};try{nx.focus({preventScroll:true})}catch(e){}
  nx.scrollIntoView({block:'nearest',behavior:'smooth'})}
-const VERD=[[90,3,'Принято без замечаний','var(--ok)',['Безупречно. Подписываю не глядя… ладно, глядя.','Вот это расчётчица. Следующий раздел открыт.']],
+const VERD=[[90,3,'Принято без замечаний','var(--ok)',['Безупречно. Подписываю не глядя… ладно, глядя.','Вот это уровень! Следующий раздел открыт.']],
  [75,2,'Принято с замечаниями','light-dark(#2f6fc0,#86bdff)',['Хорошо, но пару пунктов перечитай.','Почти идеально. Замечания — в разборе.']],
  [60,1,'Принято условно','light-dark(#a86b00,#f4b83a)',['Пропускаю, но на три звезды ещё работать и работать.','Раздел открыт. Замечания лучше разобрать сразу.']],
  [0,0,'Вернуть на доработку','var(--bad)',['Пока не приму. Перечитай пункты из замечаний — и снова ко мне.','Доработай и приходи. Белка подскажет пункты.']]];
@@ -468,7 +469,7 @@ function finishExam(timeout){stopTimer();view='res';const n=P.list.length,pct=Ma
   <dl><dt>Объект экспертизы</dt><dd>Знание СП 20.13330.2016 «Нагрузки и воздействия»</dd>
   <dt>Результат</dt><dd>${P.ok} из ${n} · ${pct} % (нужно ${EXAM_PASS} %)</dd>
   <dt>Время</dt><dd>${mmss(Math.min(used,EXAM_MIN*60000))}${timeout?' — время вышло':''}</dd>
-  <dt>Вывод</dt><dd><b>${pass?'Положительное. Расчётчица допущена к самостоятельной работе.':'Отрицательное. Вернуть на доработку.'}</b>${pass?' Награда: '+EXAM_PRIZE+' шишек.':''}</dd>
+  <dt>Вывод</dt><dd><b>${pass?'Положительное. Допуск к самостоятельным расчётам получен.':'Отрицательное. Вернуть на доработку.'}</b>${pass?' Награда: '+nw(EXAM_PRIZE)+'.':''}</dd>
   ${refs.length?`<dt>Перечитать</dt><dd>${refs.join('; ')}</dd>`:''}</dl>
   <div class="sign">${li().replace('<svg','<svg class="sl"')}<div><span class="stamp" style="--c:${pass?'var(--ok)':'var(--bad)'}">${pass?'Положительное':'Отрицательное'}</span><p class="hint" style="margin:6px 0 0">Главный проверяющий <b>Лев</b></p></div></div>
   <div class="row" style="justify-content:center"><button class="btn" id="tomap">На карту</button>${!pass&&(P.miss||[]).length?'<button class="btn ghost" id="torep">Разобрать ошибки</button>':''}</div></div>`;
