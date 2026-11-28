@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8fd3f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тропа нагрузок">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Тропа нагрузок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: игровой, дружелюбный, но по делу — как хороший тренажёр перед экспертизой
+   IDEA: карта-тропа через разделы СП 20, каждый раздел принимает Лев-проверяющий
+   PICTURE: небо с облаками, извилистая тропа с островами-разделами, Белка в каске и Лев в очках
+   COLOUR and TYPE: небесно-голубой фон, рыжий беличий акцент, золото гривы для звёзд; Rubik
+   LAYOUT: шапка с героями, под ней карта; вопрос — одна колонка с крупными кнопками под палец */
+:root{color-scheme:light dark;
+--sky:light-dark(#8fd3f6,#101d36);--sky2:light-dark(#d6f0fc,#1a2a4a);
+--card:light-dark(#ffffff,#1e2b45);--ink:light-dark(#152029,#eef3f8);--muted:light-dark(#4a5a66,#a9b7c6);
+--line:light-dark(#d5e3ec,#2f3d5a);--or:#f07a2b;--or2:light-dark(#c95712,#ff9a57);--gold:#f4b83a;
+--ok:light-dark(#1d7f46,#62d597);--okbg:light-dark(#e3f6ea,#173a2a);--bad:light-dark(#b93b25,#ff8f77);--badbg:light-dark(#fde9e4,#45231e);
+--lock:light-dark(#b6c6d2,#3a4865)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 900px,var(--sky2));color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 6px;flex-wrap:wrap}
+.top h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 0 var(--line)}
+.chip small{font-weight:500;color:var(--muted);font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:8px}
+.who{display:flex;flex-direction:column;align-items:center;gap:6px}
+.who svg{width:min(150px,38vw);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.bub{background:var(--card);border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.35;position:relative;box-shadow:0 3px 0 var(--line);text-wrap:pretty}
+.bub b{color:var(--or2)}
+.bub:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:var(--card);border-bottom:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.map{position:relative;padding:18px 0 10px;display:flex;flex-direction:column;gap:22px}
+.map>svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.node{position:relative;display:flex;align-items:center;gap:12px;width:min(330px,88%);background:var(--card);border:0;border-radius:20px;padding:10px 14px 10px 10px;text-align:left;box-shadow:0 4px 0 var(--line);transition:transform .15s}
+.node:nth-child(even){align-self:flex-end}
+.node:not(:disabled):hover{transform:translateY(-2px)}
+.node:disabled{cursor:default;opacity:.78}
+.badge{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 0 0 4px var(--card),0 0 0 6px var(--c)}
+.badge svg{width:30px;height:30px}
+.node:disabled .badge{--c:var(--lock)}
+.ntx{display:flex;flex-direction:column;gap:1px}
+.ntx strong{font-size:17px;line-height:1.2}
+.ntx span{font-size:13px;color:var(--muted)}
+.stars{font-size:15px;letter-spacing:2px;color:var(--gold);white-space:nowrap}
+.stars i{font-style:normal;color:var(--lock)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:46px;border-radius:14px;border:0;padding:10px 18px;font-weight:700;background:var(--or);color:#fff;box-shadow:0 4px 0 var(--or2)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--or2)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+/* play */
+.bar{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+.bar .lvn{flex:1;font-weight:700;font-size:15px;line-height:1.2}
+.prog{height:12px;border-radius:99px;background:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.prog div{height:100%;background:var(--or);border-radius:99px;transition:width .3s}
+.card{background:var(--card);border-radius:22px;padding:20px 18px;margin-top:14px;box-shadow:0 5px 0 var(--line)}
+.q{font-size:19px;line-height:1.4;font-weight:500;margin:0 0 16px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;border-radius:14px;border:2px solid var(--line);background:transparent;padding:12px 14px;font-size:16px;line-height:1.35}
+.opt:not(:disabled):hover{border-color:var(--or)}
+.opt.ok{border-color:#1b8f4d;background:#22a45d;color:#fff;font-weight:700;box-shadow:0 4px 0 #157a40}
+.opt.bad{border-color:#b8381f;background:#d9452b;color:#fff;box-shadow:0 4px 0 #a53019}
+.opt.ok,.opt.bad{animation:pop .35s ease-out}
+.btn.okb{background:#22a45d;box-shadow:0 4px 0 #157a40;opacity:1}
+.btn.badb{background:#d9452b;box-shadow:0 4px 0 #a53019;opacity:1}
+.num input.okb{border-color:#22a45d;background:light-dark(#e3f6ea,#173a2a)}
+.num input.badb{border-color:#d9452b;background:light-dark(#fde9e4,#45231e)}
+@keyframes pop{40%{transform:scale(1.04)}}
+.opt:disabled{cursor:default}
+.num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num input{flex:1 1 140px;font:inherit;font-size:20px;padding:10px 14px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.num .u{font-weight:700;color:var(--muted);white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hint{font-size:15px;color:var(--muted)}
+.fb{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;margin-top:16px;padding:14px;border-radius:16px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb svg{width:64px;height:64px}
+.fb h3{margin:0 0 4px;font-size:17px}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0 0 4px;font-size:15px}
+.ref{display:inline-block;font-size:13px;font-weight:700;background:var(--card);border-radius:8px;padding:2px 8px;margin-top:4px}
+/* result */
+.res{text-align:center}
+.res svg.lion{width:min(190px,50vw);height:auto}
+.stamp{display:inline-block;margin:6px auto 10px;padding:8px 16px;border:4px solid var(--c);color:var(--c);border-radius:10px;font-weight:800;font-size:clamp(20px,5vw,28px);line-height:1.1;transform:rotate(-4deg)}
+.res .big{font-size:40px;color:var(--gold);letter-spacing:6px}
+.res .big i{font-style:normal;color:var(--lock)}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.sheet.on{display:flex}
+.sheet .card{width:min(640px,100%);max-height:92vh;overflow:auto;margin:0}
+.sheet h2{margin:0 0 8px;font-size:22px}
+textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;min-height:84px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:10px;resize:vertical}
+.msg{font-size:14px;min-height:20px;color:var(--ok);margin-top:6px}
+@media(max-width:600px){.q{font-size:18px}.top h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.who svg{animation:bob 3.2s ease-in-out infinite}.who+.who svg{animation-delay:-1.6s}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="card">
+  <h2 id="shT">Перенос прогресса</h2>
+  <p class="hint">Пригодится, чтобы перенести прогресс между офлайн-файлом на телефоне и онлайн-версией. Скопируй код здесь и вставь его в другой версии игры. Прогресс объединится, ничего не потеряется.</p>
+  <label class="hint" for="exp">Твой код:</label>
+  <textarea id="exp" readonly></textarea>
+  <div class="row"><button class="btn ghost" id="cpy">Скопировать код</button></div>
+  <label class="hint" for="imp" style="display:block;margin-top:14px">Вставь код из другой версии:</label>
+  <textarea id="imp" placeholder="Вставь код сюда"></textarea>
+  <div class="row"><button class="btn" id="doImp">Объединить прогресс</button><button class="btn ghost" id="rst">Сбросить всё</button><button class="btn ghost" id="shX">Закрыть</button></div>
+  <div class="msg" id="shM" aria-live="polite"></div>
+</div></div>
+<script>
+{
+/* ---------- герои ---------- */
+const SQ=`<svg viewBox="0 0 120 120" aria-label="Белка"><path d="M40 98c-24-4-34-30-22-52 9-17 30-22 40-9 8 10 0 22-10 20 8-8 2-16-6-12-10 5-10 22 0 32z" fill="#d85f22"/><path d="M36 88c-14-6-18-24-9-36 6-8 18-9 22-2-8-1-14 6-12 15 1 8 4 15-1 23z" fill="#f39a5a"/><ellipse cx="64" cy="86" rx="21" ry="24" fill="#ec7a35"/><ellipse cx="66" cy="90" rx="12" ry="16" fill="#fcd9b3"/><circle cx="64" cy="52" r="19" fill="#ec7a35"/><path d="M50 40l-3-14 11 8zM76 39l5-13-12 7z" fill="#d85f22"/><ellipse cx="72" cy="58" rx="9" ry="7" fill="#fcd9b3"/><circle cx="58" cy="51" r="3.6" fill="#1d1712"/><circle cx="72" cy="50" r="3.6" fill="#1d1712"/><circle cx="59.2" cy="49.8" r="1.2" fill="#fff"/><circle cx="73.2" cy="48.8" r="1.2" fill="#fff"/><ellipse cx="76" cy="57" rx="2.6" ry="2" fill="#5a2c17"/><path d="M70 63q4 3 8 0" stroke="#5a2c17" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 42c0-14 9-21 20-21s21 7 21 20z" fill="#ffcf3a"/><path d="M40 42h50a3 3 0 010 6H40a3 3 0 010-6z" fill="#f0b41e"/><path d="M62 22h4v19h-4z" fill="#f0b41e"/><ellipse cx="54" cy="112" rx="8" ry="4" fill="#d85f22"/><ellipse cx="74" cy="112" rx="8" ry="4" fill="#d85f22"/><ellipse cx="80" cy="84" rx="6" ry="9" fill="#d85f22" transform="rotate(-25 80 84)"/></svg>`;
+const LI=`<svg viewBox="0 0 120 120" aria-label="Лев"><g fill="#d27a22">${Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2;return `<circle cx="${(60+36*Math.cos(a)).toFixed(1)}" cy="${(58+34*Math.sin(a)).toFixed(1)}" r="15"/>`}).join('')}</g><circle cx="60" cy="58" r="36" fill="#e39a35"/><circle cx="38" cy="32" r="8" fill="#f4c46a"/><circle cx="82" cy="32" r="8" fill="#f4c46a"/><circle cx="38" cy="32" r="4" fill="#e39a35"/><circle cx="82" cy="32" r="4" fill="#e39a35"/><circle cx="60" cy="60" r="27" fill="#f6c86c"/><ellipse cx="60" cy="72" rx="15" ry="11" fill="#fde6b8"/><path d="M54 66h12l-6 6z" fill="#6b3a26"/><path d="M60 72v4M60 76q-5 4-9 1M60 76q5 4 9 1" stroke="#6b3a26" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="49" cy="55" r="3.4" fill="#1d1712"/><circle cx="71" cy="55" r="3.4" fill="#1d1712"/><circle cx="49" cy="55" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.6"/><circle cx="71" cy="55" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.6"/><path d="M58 55h4" stroke="#2b2b2b" stroke-width="2.6"/><path d="M42 44q7-5 14 0M64 44q7-5 14 0" stroke="#a8561a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="74" y="92" width="26" height="22" rx="3" fill="#fff" stroke="#8a97a3" stroke-width="2"/><path d="M79 100h16M79 106h11" stroke="#8a97a3" stroke-width="2"/><path d="M93 104l4 4 7-10" stroke="#1d7f46" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- иконки разделов ---------- */
+const IC={
+osn:'<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7M9 14h7M9 17h5"/>',
+soch:'<path d="M4 6h16M4 12h16M4 18h16M12 3v6M12 15v6"/>',
+ves:'<path d="M9 7a3 3 0 116 0M6 9h12l2 11H4z"/>',
+sneg:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+veter:'<path d="M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7"/>',
+pik:'<path d="M3 12h12M11 7l5 5-5 5M18 5v14M21 8v8"/>',
+gol:'<path d="M3 5h18M6 5l1.5 7L9 5M11 5l1.5 10L14 5M16 5l1.5 6L19 5"/>',
+prog:'<path d="M3 8q9 8 18 0M3 8v3M21 8v3M2 11h3M19 11h3M12 15v5M10 18l2 2 2-2"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+
+/* ---------- вопросы (СП 20.13330.2016, переиздание 2018) ----------
+   c — выбор (первый вариант верный, на экране перемешиваются), n — число */
+const LV=[
+{id:'osn',name:'Основы и классификация',sub:'разд. 3–5',c:'#5b8def',qs:[
+['o1','c','Как определяется расчётное значение нагрузки?',['Нормативное значение × γf','Нормативное значение / γf','Нормативное значение × ψ','Нормативное значение + 20 %'],'γf берут для рассматриваемого предельного состояния.','п. 4.2'],
+['o2','c','Чему равен γf при расчёте по предельным состояниям 2-й группы (если нормы на конструкции не устанавливают иное)?',['1,0','1,1','1,2','1,4'],'','п. 4.2, б'],
+['o3','c','Вес ограждающих конструкций относится к нагрузкам…',['постоянным Pd','длительным Pl','кратковременным Pt','особым Ps'],'','п. 5.3, а'],
+['o4','c','Снеговая и ветровая нагрузки с полным нормативным значением — это нагрузки…',['кратковременные','длительные','постоянные','особые'],'','п. 5.5, е'],
+['o5','c','К какой группе относят пониженные значения снеговой нагрузки?',['длительные','кратковременные','постоянные','особые'],'Пониженные значения снеговых, температурных, крановых нагрузок и нагрузок от людей — длительные.','п. 5.4, и'],
+['o6','c','Вес стационарного оборудования (станки, ёмкости, трубопроводы с изоляцией) — это…',['длительная нагрузка','постоянная нагрузка','кратковременная нагрузка','особая нагрузка'],'','п. 5.4, б'],
+['o7','c','Нагрузки, возникающие при возведении сооружения, учитывают как…',['кратковременные','длительные','постоянные','особые'],'','п. 5.2'],
+['o8','c','Нагрузки, обусловленные пожаром, относятся к…',['особым (аварийным)','кратковременным','длительным','постоянным'],'','п. 5.6, г'],
+['o9','c','Сохраняющиеся усилия от предварительного напряжения учитывают как усилия от…',['постоянных нагрузок','длительных нагрузок','кратковременных нагрузок','особых нагрузок'],'','п. 5.3'],
+['o10','n','На сколько процентов разрешается снижать расчётные снеговые, ветровые, гололёдные и температурные нагрузки при расчёте на условия возведения?',20,'%','','п. 4.5'],
+['o11','c','Вес и давление грунтов (насыпей, засыпок) — это нагрузка…',['постоянная','длительная','кратковременная','особая'],'','п. 5.3, б'],
+['o12','c','Что учитывает коэффициент сочетаний нагрузок?',['Уменьшение вероятности одновременного достижения несколькими нагрузками расчётных значений','Отклонение нагрузки от нормативного значения в неблагоприятную сторону','Динамическое действие нагрузки','Переход от полной нагрузки к пониженной'],'','п. 3.3']]},
+{id:'soch',name:'Сочетания нагрузок',sub:'разд. 6',c:'#8a6be8',qs:[
+['s1','c','Из каких нагрузок состоит основное сочетание?',['Постоянные + длительные + кратковременные','Постоянные + длительные + одна особая','Только постоянные и длительные','Постоянные + одна кратковременная'],'','п. 6.2, а'],
+['s2','c','Особое сочетание нагрузок — это…',['основное сочетание + одна особая нагрузка','основное сочетание + все особые нагрузки','постоянные + особые нагрузки','кратковременные + одна особая нагрузка'],'Cs = Cm + Ps.','п. 6.2, б'],
+['s3','n','Коэффициент сочетаний для длительных нагрузок, кроме основной (ψl2 = ψl3 = …)?',0.95,'','ψl1 = 1,0 для основной по влиянию длительной нагрузки, остальные — 0,95.','п. 6.3'],
+['s4','n','Коэффициент сочетаний ψt2 для второй кратковременной нагрузки в основном сочетании?',0.9,'','ψt1 = 1,0; ψt2 = 0,9; ψt3 = ψt4 = … = 0,7.','п. 6.4'],
+['s5','n','Коэффициент сочетаний для третьей и последующих кратковременных нагрузок в основном сочетании?',0.7,'','','п. 6.4'],
+['s6','n','Коэффициент сочетаний для всех кратковременных нагрузок в особом сочетании?',0.8,'','','п. 6.5'],
+['s7','n','Основное сочетание: ветер — главная кратковременная нагрузка, снег — вторая. Расчётная снеговая нагрузка 2,52 кПа. Сколько снега войдёт в сочетание?',2.268,'кПа','Снег — вторая кратковременная, ψt2 = 0,9: 0,9 · 2,52 кПа = 2,268 кПа.','п. 6.4'],
+['s8','c','Как назначают коэффициенты сочетаний для крановых нагрузок?',['По п. 9.18','Как для остальных кратковременных — по 6.4','Всегда 1,0','Всегда 0,7'],'','п. 6.4'],
+['s9','c','Гололёдно-ветровая нагрузка (по 12.3) при составлении сочетаний считается…',['одной временной нагрузкой','двумя отдельными нагрузками','особой нагрузкой','постоянной нагрузкой'],'','п. 6.6, б'],
+['s10','c','Как устанавливают неблагоприятные сочетания нагрузок?',['Из анализа реальных вариантов одновременного действия нагрузок для рассматриваемой стадии работы','Как сумму всех нагрузок с ψ = 1,0','Только для постоянных нагрузок','По желанию заказчика без анализа'],'','п. 6.1'],
+['s11','n','В основном сочетании четыре кратковременные нагрузки: ветер (главная), снег, люди, температура. Коэффициент ψ для четвёртой?',0.7,'','','п. 6.4']]},
+{id:'ves',name:'Вес, люди, перила',sub:'разд. 7–8',c:'#3aa39a',qs:[
+['v1','n','γf для веса металлических конструкций (кроме случаев 7.3)?',1.05,'','','табл. 7.1'],
+['v2','n','γf для веса железобетонных, каменных и деревянных конструкций?',1.1,'','','табл. 7.1'],
+['v3','c','γf для изоляционных и выравнивающих слоёв (стяжки, засыпки), выполняемых на строительной площадке?',['1,3','1,2','1,1','1,05'],'В заводских условиях — 1,2, на строительной площадке — 1,3.','табл. 7.1'],
+['v4','n','Какой γf принимают для веса конструкции при проверке устойчивости положения против опрокидывания?',0.9,'','','п. 7.3'],
+['v5','n','Нормативная равномерно распределённая нагрузка на перекрытия квартир жилых зданий?',1.5,'кПа','','табл. 8.3, поз. 1'],
+['v6','n','Нормативная нагрузка на перекрытия офисов?',2,'кПа','','табл. 8.3, поз. 2'],
+['v7','n','Балкон: полосовая равномерная нагрузка на участке шириной 0,8 м вдоль ограждения?',4,'кПа','','табл. 8.3, поз. 10, а'],
+['v8','n','Нормативная нагрузка на перекрытие квартиры 1,5 кПа. Найди расчётную.',1.95,'кПа','Полное нормативное значение меньше 2,0 кПа → γf = 1,3: 1,5 кПа · 1,3 = 1,95 кПа.','п. 8.2.2'],
+['v9','n','Минимальная нормативная нагрузка от веса временных перегородок (как равномерная добавочная)?',0.5,'кПа','','п. 8.2.2'],
+['v10','n','Горизонтальная нагрузка на поручни перил лестниц и балконов жилых зданий?',0.5,'кН/м','','п. 8.3.2, а'],
+['v11','n','Горизонтальная нагрузка на поручни перил трибун и спортивных залов?',1.5,'кН/м','','п. 8.3.2, б'],
+['v12','n','Ограждение крыши для непродолжительного пребывания людей: горизонтальная нагрузка на поручень?',0.3,'кН/м','','п. 8.3.3'],
+['v13','n','γf для нагрузок на перила и сосредоточенных нагрузок по 8.3.1–8.3.3?',1.2,'','','п. 8.3.4'],
+['v14','n','Сосредоточенная вертикальная нагрузка для проверки перекрытий и лестниц (площадка не более 10 см)?',1.5,'кН','','п. 8.3.1, а'],
+['v15','n','Пониженное нормативное значение нагрузки на перекрытие квартиры (полное 1,5 кПа)?',0.525,'кПа','Коэффициент 0,35: 1,5 кПа · 0,35 = 0,525 кПа.','п. 8.2.3'],
+['v16','c','Горизонтальная нагрузка на поручни для «других зданий и помещений» (не жилых, не трибун):',['0,8 кН/м или по заданию','0,5 кН/м','1,5 кН/м','0,3 кН/м'],'','п. 8.3.2, в']]},
+{id:'sneg',name:'Снег',sub:'разд. 10, прил. Б',c:'#49a7d8',qs:[
+['n1','c','Формула нормативной снеговой нагрузки на горизонтальную проекцию покрытия:',['S0 = ce · ct · μ · Sg','S0 = μ · Sg · γf','S0 = 0,7 · μ · Sg','S0 = ce · μ · Sg + ct'],'','п. 10.1'],
+['n2','n','Sg для III снегового района?',1.5,'кПа','','табл. 10.1'],
+['n3','n','Sg для V снегового района?',2.5,'кПа','','табл. 10.1'],
+['n4','n','Sg для I снегового района?',0.5,'кПа','','табл. 10.1'],
+['n5','n','γf для снеговой нагрузки?',1.4,'','','п. 10.12'],
+['n6','n','Расчётная снеговая нагрузка: III район, ce = 1,0, ct = 1,0, μ = 1,0.',2.1,'кПа','S0 = 1,0 · 1,0 · 1,0 · 1,5 кПа = 1,5 кПа; расчётная 1,5 кПа · 1,4 = 2,1 кПа.','п. 10.1, 10.12'],
+['n7','n','Термический коэффициент ct для неутеплённых покрытий с повышенными тепловыделениями (уклон больше 3 %, отвод талой воды обеспечен)?',0.8,'','В остальных случаях ct = 1,0.','п. 10.10'],
+['n8','n','Коэффициент сноса ce для покрытий, защищённых от прямого воздействия ветра (соседние более высокие здания и т.п.)?',1,'','','п. 10.6'],
+['n9','n','ce для покрытий с уклоном от 12 до 20 % (без фонарей, местность А или В)?',0.85,'','','п. 10.7'],
+['n10','n','Минимальное значение ce по формуле (10.2)?',0.5,'','','п. 10.7'],
+['n11','n','Коэффициент для пониженного значения снеговой нагрузки (средняя температура января −5 °С и ниже)?',0.5,'','При этом ce и ct принимают равными 1.','п. 10.11'],
+['n12','n','Дополнительный коэффициент к равномерной снеговой нагрузке при расчёте прогонов покрытий?',1.1,'','','п. 10.4, прим. 4'],
+['n13','c','Снижение снеговой нагрузки по 10.7 и 10.8 НЕ распространяется на…',['районы со среднемесячной температурой января выше −5 °С','покрытия с уклоном до 12 %','здания на местности типа А','покрытия размером до 100 м'],'А также на участки у перепадов высот и парапетов.','п. 10.9'],
+['n14','c','Как найти Sg по данным Росгидромета?',['Sg = 0,7 · Sg,50','Sg = Sg,50','Sg = 1,4 · Sg,50','Sg = 0,5 · Sg,50'],'Sg,50 — ежегодный максимум веса снегового покрова, превышаемый в среднем раз в 50 лет.','п. 10.2'],
+['n15','n','ce для купольных покрытий на круглом плане при диаметре основания d < 60 м?',0.85,'','При d > 100 м — 1,0, между ними — интерполяция.','п. 10.8']]},
+{id:'veter',name:'Ветер: основная нагрузка',sub:'п. 11.1, прил. В',c:'#2f9de0',qs:[
+['w1','c','Нормативное значение основной ветровой нагрузки:',['w = wm + wp','w = wm · wp','w = w0 · k · c · γf','w = wm · (1 + ζ)'],'','п. 11.1.2'],
+['w2','c','Средняя составляющая wm:',['wm = w0 · k(ze) · c','wm = w0 · ζ(ze) · ν','wm = 0,43 · v²','wm = w0 · k(ze) · (1 + ζ)'],'','п. 11.1.3'],
+['w3','n','w0 для I ветрового района?',0.23,'кПа','','табл. 11.1'],
+['w4','n','w0 для III ветрового района?',0.38,'кПа','','табл. 11.1'],
+['w5','n','w0 для Ia ветрового района?',0.17,'кПа','','табл. 11.1'],
+['w6','c','Тип местности B — это…',['городские территории, лесные массивы, местности с препятствиями выше 10 м','открытые побережья, степи, сельская местность','городские районы с плотной застройкой зданиями выше 25 м','только лесные массивы'],'','п. 11.1.6'],
+['w7','c','Тип местности C — это…',['городские районы с плотной застройкой зданиями высотой более 25 м','любые городские территории','лесные массивы','пустыни и тундра'],'','п. 11.1.6'],
+['w8','c','На каком расстоянии с наветренной стороны должна сохраняться местность данного типа для здания h ≤ 60 м?',['30h','2 км','10h','500 м'],'При h > 60 м — 2 км.','п. 11.1.6'],
+['w9','n','k(ze) для местности B на высоте ze = 20 м?',0.85,'','','табл. 11.2'],
+['w10','n','k(ze) для местности A на высоте ze = 10 м?',1,'','','табл. 11.2'],
+['w11','n','k(ze) для местности C на высоте ze = 40 м?',0.8,'','','табл. 11.2'],
+['w12','n','Коэффициент пульсаций ζ(ze) для местности B на высоте 20 м?',0.92,'','','табл. 11.4'],
+['w13','c','Здание, у которого h ≤ d. Чему равна эквивалентная высота ze?',['ze = h','ze = d','ze = z','ze = h − d'],'','п. 11.1.5'],
+['w14','c','Аэродинамический коэффициент ce для наветренной стены (участок D)?',['+0,8','−0,5','−1,0','+1,2'],'','табл. В.2'],
+['w15','c','ce для участка A боковой стены?',['−1,0','−0,8','−0,5','+0,8'],'Участки боковых стен: A −1,0; B −0,8; C −0,5. Подветренная E −0,5.','табл. В.2'],
+['w16','c','Ширина участков боковой стены по рис. В.3 зависит от e. Чему равно e?',['меньшему из b или 2h','большему из b или 2h','h','d/2'],'','рис. В.3'],
+['w17','n','w0 по данным метеостанции: v50 = 25 м/с. Найди w0 в Па.',268.75,'Па','w0 = 0,43 · v50² = 0,43 · (25 м/с)² = 268,75 Па.','п. 11.1.4'],
+['w18','n','wm: I район, местность B, ze = 20 м, наветренная стена c = 0,8.',0.1564,'кПа','wm = 0,23 кПа · 0,85 · 0,8 = 0,156 кПа.','п. 11.1.3'],
+['w19','c','Логарифмический декремент δ для железобетонных и каменных сооружений:',['0,3','0,15','0,05','0,1'],'Для стальных сооружений, футерованных труб, аппаратов колонного типа — 0,15.','п. 11.1.10'],
+['w20','n','γf для основной ветровой нагрузки?',1.4,'','','разд. 11'],
+['w21','c','При определении внутреннего давления wi пульсационную составляющую…',['допускается не учитывать','обязательно учитывают с ν = 1','увеличивают в 1,5 раза','учитывают только для местности C'],'','п. 11.1.2']]},
+{id:'pik',name:'Пиковый ветер',sub:'п. 11.2–11.3, В.1.17',c:'#e8673a',qs:[
+['p1','c','Формула пиковой ветровой нагрузки:',['w± = w0 · k(ze) · [1 + ζ(ze)] · cp± · ν±','w± = w0 · k(ze) · c · ν','w± = wm + wp','w± = w0 · ζ(ze) · cp± · γf'],'','п. 11.2, ф. (11.10)'],
+['p2','c','Для чего учитывают пиковую ветровую нагрузку?',['Для элементов ограждения и узлов их крепления','Для расчёта фундаментов','Для каркаса здания в целом','Для резонансного вихревого возбуждения'],'','п. 11.2'],
+['p3','n','Пиковый положительный коэффициент cp+ для стен прямоугольных в плане зданий?',1.2,'','','п. В.1.17, а'],
+['p4','n','Пиковый отрицательный коэффициент cp− для участка A по табл. В.12 (со знаком)?',-2.2,'','Участки: A −2,2; B −1,2; C −3,4; D −2,4; E −1,5.','табл. В.12'],
+['p5','c','Какой участок в табл. В.12 даёт наибольший по модулю отсос?',['C (−3,4)','A (−2,2)','D (−2,4)','E (−1,5)'],'','табл. В.12'],
+['p6','n','ν+ при площади ограждения A ≤ 2 м²?',1,'','','табл. 11.8'],
+['p7','n','ν− при площади ограждения A = 10 м²?',0.75,'','','табл. 11.8'],
+['p8','n','ν− при A ≥ 20 м²?',0.65,'','','табл. 11.8'],
+['p9','n','ν+ при A = 5 м²?',0.9,'','','табл. 11.8'],
+['p10','n','Ниже какой собственной частоты системы «ограждение — несущие — крепления» пиковую нагрузку уточняют динамическим расчётом?',1.5,'Гц','','п. 11.2, прим.'],
+['p11','n','Пиковый отсос (нормативный, по модулю): I район, местность B, ze = 40 м, участок A (cp− = −2,2), A ≤ 2 м².',1.002,'кПа','k = 1,1; ζ = 0,80; ν− = 1,0. w− = 0,23 кПа · 1,1 · (1 + 0,80) · 2,2 · 1,0 = 1,002 кПа (отсос).','п. 11.2, табл. 11.2, 11.4, 11.8'],
+['p12','n','Пиковое давление (нормативное): I район, местность B, ze = 20 м, cp+ = 1,2, A = 5 м².',0.4054,'кПа','k = 0,85; ζ = 0,92; ν+ = 0,9. w+ = 0,23 кПа · 0,85 · (1 + 0,92) · 1,2 · 0,9 = 0,405 кПа.','п. 11.2'],
+['p13','n','Нормативный пиковый отсос 1,0 кПа. Расчётный?',1.4,'кПа','γf = 1,4: 1,0 кПа · 1,4 = 1,4 кПа.','разд. 11'],
+['p14','n','Поверочный расчёт на резонансное вихревое возбуждение нужен при λe больше…',20,'','','п. 11.3.1'],
+['p15','c','Число Струхаля St для прямоугольных сечений и сечений с острыми кромками:',['0,11','0,2','0,3','0,6'],'Для круглых сечений — 0,2.','п. 11.3.2'],
+['p16','n','γf при расчёте на резонансное вихревое возбуждение?',1,'','','разд. 11']]},
+{id:'gol',name:'Гололёд',sub:'разд. 12',c:'#5fb7c9',qs:[
+['g1','n','Толщина стенки гололёда b для II гололёдного района?',5,'мм','','табл. 12.1'],
+['g2','n','b для III гололёдного района?',10,'мм','','табл. 12.1'],
+['g3','n','b для IV гололёдного района?',15,'мм','','табл. 12.1'],
+['g4','n','Плотность льда для расчёта гололёдной нагрузки?',0.9,'г/см³','','п. 12.2'],
+['g5','n','Коэффициент k изменения толщины стенки гололёда на высоте 50 м?',1.6,'','','табл. 12.3'],
+['g6','n','Коэффициент μ1 для провода (троса) диаметром 20 мм?',0.9,'','','табл. 12.4'],
+['g7','n','Коэффициент μ2 для объектов с малыми размерами поперечного сечения?',0.6,'','','п. 12.2'],
+['g8','c','Ветровая нагрузка на обледенелые элементы при расчёте по формуле (12.2):',['60 % от w по 11.1','25 % от w по 11.1','100 % от w','40 % от w'],'По формуле (12.1) — провода и тросы до 70 мм — 25 %.','п. 12.3'],
+['g9','n','γf для гололёдной нагрузки?',1.8,'','','п. 12.5'],
+['g10','c','Температура воздуха при гололёде для сооружений высотой до 100 м (не горные районы):',['−5 °С','−10 °С','−15 °С','0 °С'],'','п. 12.4'],
+['g11','c','Нормативная толщина стенки гололёда b превышается в среднем один раз в…',['5 лет','10 лет','25 лет','50 лет'],'','п. 12.2']]},
+{id:'prog',name:'Прогибы',sub:'разд. 15, прил. Д',c:'#d4508a',qs:[
+['f1','c','Предельные прогибы по разделу 15 проверяют по…',['2-й группе предельных состояний','1-й группе предельных состояний','обеим группам с γf = 1,4','особому сочетанию'],'','разд. 15'],
+['f2','c','Нагрузки для проверки прогиба по эстетико-психологическим требованиям:',['постоянные и длительные','все с полным значением','только кратковременные','постоянные + ветер'],'','табл. Д.1, п. Д.1.5'],
+['f3','c','Балка покрытия, открытая для обзора, пролёт l = 6 м. Предельный прогиб:',['l/200','l/150','l/250','l/300'],'','табл. Д.1, поз. 2, а'],
+['f4','c','Та же балка, но l = 3 м:',['l/150','l/120','l/200','l/250'],'','табл. Д.1, поз. 2, а'],
+['f5','c','Та же балка, но l ≤ 1 м:',['l/120','l/150','l/100','l/200'],'','табл. Д.1, поз. 2, а'],
+['f6','c','Ригели и прогоны остекления (перемычки над проёмами), конструктивные требования:',['l/200','l/150','l/300','l/250'],'Нагрузки — те, что уменьшают зазор между элементом и заполнением проёма.','табл. Д.1, поз. 5'],
+['f7','n','Ригель остекления пролётом 3,0 м, конструктивное ограничение. Предельный прогиб?',15,'мм','fu = l/200 = 3000 мм / 200 = 15 мм.','табл. Д.1, поз. 5'],
+['f8','n','Консоль с вылетом 1,5 м, эстетико-психологическое ограничение. Предельный прогиб?',20,'мм','Для консоли l = 2 · 1,5 м = 3 м → l/150: 3000 мм / 150 = 20 мм.','табл. Д.1, прим. 1'],
+['f9','c','Что принимать за l для консоли?',['удвоенный вылет','вылет','половину вылета','расстояние до ближайшей опоры'],'','табл. Д.1, прим. 1'],
+['f10','n','Зазор между низом перекрытия и верхом перегородок, как правило, не должен превышать…',40,'мм','','п. Д.1.6'],
+['f11','c','В поз. 2, а значения в скобках (12 м → l/250, 24 м → l/300) принимают при…',['высоте помещений до 6 м включительно','высоте помещений более 6 м','уклоне кровли более 12 %','наличии кранов'],'','табл. Д.1, прим. 3'],
+['f12','c','Минимальный уклон кровли, который должен сохраниться с учётом прогибов:',['1/200','1/100','1/300','1 %'],'','п. 15.1.4'],
+['f13','c','Когда прогибы не ограничивают по эстетико-психологическим требованиям?',['если элементы скрыты от обзора или не ухудшают внешний вид','никогда — ограничивают всегда','только для стальных конструкций','если пролёт меньше 3 м'],'','п. 15.1.3'],
+['f14','n','Предельный прогиб плиты перекрытия (поз. 4) от сосредоточенной нагрузки 1 кН в середине пролёта?',0.7,'мм','','табл. Д.1, поз. 4'],
+['f15','c','Горизонтальное предельное перемещение многоэтажных зданий:',['h/500','h/300','h/1000','h/200'],'','табл. Д.4, поз. 1']]}
+];
+const Q={};
+LV.forEach((L,li)=>L.qs.forEach(a=>{const o={id:a[0],t:a[1],q:a[2],lv:li};
+ if(o.t==='c'){o.o=a[3];o.ex=a[4];o.r=a[5]}else{o.a=a[3];o.u=a[4];o.ex=a[5];o.r=a[6]}Q[o.id]=o}));
+const PER=10;
+const CALC=new Set(['s7','v8','v15','n6','w17','w18','p11','p12','p13','f7','f8']);
+const NUT='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 8q7-6 14 0z" fill="#8a5428"/><path d="M10 2v3" stroke="#8a5428" stroke-width="2" stroke-linecap="round"/><path d="M4 8h12q0 9-6 10Q4 17 4 8z" fill="#d98a3d"/></svg>';
+
+/* ---------- состояние ---------- */
+const K='sp20-trail-v1';
+const blank=()=>({v:1,nuts:0,lv:{},q:{},upd:0});
+function clean(o){const s=blank();if(!o||typeof o!=='object')return s;
+ s.nuts=Math.max(0,Math.floor(+o.nuts||0));s.upd=+o.upd||0;
+ if(o.lv&&typeof o.lv==='object')for(const L of LV){const x=o.lv[L.id];if(x)s.lv[L.id]={best:Math.min(100,Math.max(0,+x.best||0)),stars:Math.min(3,Math.max(0,Math.floor(+x.stars||0)))}}
+ if(o.q&&typeof o.q==='object')for(const id in Q){const x=o.q[id];if(x)s.q[id]={ok:Math.max(0,Math.floor(+x.ok||0)),bad:Math.max(0,Math.floor(+x.bad||0)),last:x.last?1:0,t:+x.t||0}}
+ return s}
+function merge(a,b){const s=blank();s.nuts=Math.max(a.nuts,b.nuts);s.upd=Math.max(a.upd,b.upd);
+ for(const L of LV){const x=a.lv[L.id],y=b.lv[L.id];if(x||y)s.lv[L.id]={best:Math.max(x?.best||0,y?.best||0),stars:Math.max(x?.stars||0,y?.stars||0)}}
+ for(const id in Q){const x=a.q[id],y=b.q[id];if(x||y){const n=(!y||(x&&x.t>=y.t))?x:y;s.q[id]={ok:Math.max(x?.ok||0,y?.ok||0),bad:Math.max(x?.bad||0,y?.bad||0),last:n.last,t:n.t}}}
+ return s}
+let S=blank();try{S=clean(JSON.parse(localStorage.getItem(K)))}catch(e){}
+let sync='local',cloud=null,pushT=0;
+function save(){S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+ if(cloud){clearTimeout(pushT);pushT=setTimeout(push,700)}}
+function push(){if(!cloud)return;Promise.resolve().then(()=>cloud.set({json:JSON.stringify(S),upd:S.upd})).then(()=>{if(sync!=='cloud'){sync='cloud';syncChip()}}).catch(()=>{sync='err';syncChip()})}
+async function connect(){
+ if(!window.claude||typeof window.claude.use!=='function')return;
+ try{const db=await window.claude.use('db');const u=await window.claude.use('user');if(!db||!u)return;
+  const id=await u.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('progress');
+  let timed=false;const tm=setTimeout(()=>{timed=true},10000);
+  const snap=await ref.get();clearTimeout(tm);if(timed)return;
+  const d=snap&&typeof snap.data==='function'?snap.data():snap;
+  if(d&&typeof d.json==='string'){try{S=merge(S,clean(JSON.parse(d.json)))}catch(e){}}
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  cloud=ref;sync='cloud';push();if(view==='map')renderMap();else syncChip();
+ }catch(e){}}
+
+/* ---------- помощники ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const fmt=x=>String(+(+x).toFixed(4)).replace('.',',').replace('-','−');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+const unlocked=i=>i===0||(S.lv[LV[i-1].id]?.stars||0)>=1;
+const repList=()=>Object.keys(Q).filter(id=>S.q[id]&&S.q[id].last===0);
+function syncText(){return sync==='cloud'?'сохранено в облаке':sync==='err'?'облако недоступно, сохранено тут':'сохранено на этом устройстве'}
+function syncChip(){const c=$('#sync');if(c)c.textContent=syncText()}
+let view='map',P=null;
+
+/* ---------- карта ---------- */
+function renderMap(){view='map';
+ const done=LV.filter(L=>(S.lv[L.id]?.stars||0)>=1).length,rep=repList().length;
+ const first=done===0&&!Object.keys(S.q).length;
+ app.innerHTML=`
+ <div class="top"><h1>Тропа нагрузок · СП 20</h1><span class="chip" title="Орешки за верные ответы">${NUT} ${S.nuts}</span><span class="chip"><small id="sync">${syncText()}</small></span></div>
+ <div class="hero">
+  <div class="who"><div class="bub">${first?'Привет! Я <b>Белка</b>, расчётчица. Пойдём по тропе через разделы СП — за каждый верный ответ орешек.':done===LV.length?'Все разделы приняты! Теперь гоняй замечания и перепроходи на три звезды.':'Следующий остров ждёт. Каждый заход — 10 случайных вопросов, так что повторять полезно.'}</div>${SQ}</div>
+  <div class="who"><div class="bub"><b>Лев</b>, главный проверяющий: ${done?'принято разделов — '+done+' из '+LV.length+'.':'60 % верных — принимаю раздел. Меньше — на доработку.'}</div>${LI}</div>
+ </div>
+ <div class="map" id="map"><svg class="trail" id="trail" aria-hidden="true"></svg>
+ ${LV.map((L,i)=>{const st=S.lv[L.id]?.stars||0,open=unlocked(i);return `<button class="node" data-lv="${i}" ${open?'':'disabled'} style="--c:${L.c}">
+   <span class="badge">${open?icon(L.id):'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}</span>
+   <span class="ntx"><strong>${i+1}. ${L.name}</strong><span>${L.sub} · ${L.qs.length} вопр.</span><span class="stars" aria-label="${st} из 3 звёзд">${stars(st)}</span></span></button>`}).join('')}
+ </div>
+ <div class="tools">
+  <button class="btn" id="rep" ${rep?'':'disabled'}>Разобрать замечания${rep?' ('+rep+')':''}</button>
+  <button class="btn ghost" id="xfer">Перенос прогресса</button>
+ </div>
+ <p class="note">Вопросы составлены по тексту СП 20.13330.2016 (переиздание 2018 г.) без последующих изменений, у каждого ответа есть ссылка на пункт. Прогресс хранится на этом телефоне; чтобы перенести его на другое устройство, нажми «Перенос прогресса». «Замечания» — вопросы, на которые ты в последний раз ответила неверно.</p>`;
+ app.querySelectorAll('.node').forEach(b=>b.onclick=()=>start(+b.dataset.lv));
+ $('#rep').onclick=()=>startRep();$('#xfer').onclick=openSheet;
+ trailRO.disconnect();trailRO.observe($('#map'));window.scrollTo(0,0)}
+const trailRO=new ResizeObserver(()=>{if(view==='map')drawTrail()});
+function drawTrail(){const m=$('#map'),s=$('#trail');if(!m||!s)return;
+ const r=m.getBoundingClientRect();const pts=[...m.querySelectorAll('.badge')].map(b=>{const q=b.getBoundingClientRect();return[q.left-r.left+q.width/2,q.top-r.top+q.height/2]});
+ if(pts.length<2)return;let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],h=(e-b)/2;d+=` C${a} ${b+h} ${c} ${e-h} ${c} ${e}`}
+ s.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>`}
+
+/* ---------- игра ---------- */
+function start(li){const L=LV[li];P={mode:'lv',li,list:shuffle(L.qs.map(a=>a[0])).slice(0,PER),i:0,ok:0};renderQ()}
+function startRep(){const l=shuffle(repList()).slice(0,PER);if(!l.length)return;P={mode:'rep',li:-1,list:l,i:0,ok:0};renderQ()}
+function renderQ(){view='q';const q=Q[P.list[P.i]],L=LV[q.lv],n=P.list.length;
+ const title=P.mode==='rep'?'Разбор замечаний · '+L.name:L.name;
+ app.innerHTML=`
+ <div class="bar"><button class="btn ghost" id="back" aria-label="На карту">← Карта</button><span class="lvn">${title}<br><small style="color:var(--muted);font-weight:500">Вопрос ${P.i+1} из ${n} · верно ${P.ok}</small></span><span class="chip">${NUT} ${S.nuts}</span></div>
+ <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${P.i}"><div style="width:${P.i/n*100}%"></div></div>
+ <div class="card">
+  <p class="q" id="qt"></p>
+  <div id="ans"></div>
+  <div class="row" id="hrow"><button class="btn ghost" id="hint">Подсказка Белки</button><span class="hint" id="htx" aria-live="polite"></span></div>
+  <div id="fb" aria-live="polite"></div>
+ </div>`;
+ $('#qt').textContent=q.q;$('#back').onclick=renderMap;
+ $('#hint').onclick=()=>{$('#htx').textContent='Белка шепчет: загляни в '+q.r};
+ const ans=$('#ans');
+ if(q.t==='c'){const order=shuffle(q.o.map((t,k)=>k));
+  ans.innerHTML=`<div class="opts">${order.map(k=>`<button class="opt" data-k="${k}"></button>`).join('')}</div>`;
+  ans.querySelectorAll('.opt').forEach(b=>{b.textContent=q.o[+b.dataset.k];b.onclick=()=>{
+   const ok=+b.dataset.k===0;ans.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===0)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   done(q,ok,q.o[0])}})}
+ else{ans.innerHTML=`<div class="num" id="nf"><input id="ni" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Число">${q.u?`<span class="u">${q.u}</span>`:''}<button class="btn" type="button" id="nb">Проверить</button></div><p class="hint" style="margin:8px 0 0">Можно писать с запятой.</p>`;
+  const f=$('#nf'),inp=$('#ni');setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);
+  const chk=()=>{if(inp.disabled)return;const v=parseFloat(inp.value.replace(/\s/g,'').replace(',','.').replace('−','-'));if(isNaN(v)){inp.focus();return}
+   const tol=Math.max(0.001,Math.abs(q.a)*(CALC.has(q.id)?0.02:0.006));const ok=Math.abs(v-q.a)<=tol+1e-9;inp.disabled=true;$('#nb').disabled=true;
+   const nb=$('#nb');nb.classList.add(ok?'okb':'badb');nb.textContent=ok?'Верно ✓':'Неверно ✗';nb.style.animation='pop .35s ease-out';inp.classList.add(ok?'okb':'badb');done(q,ok,fmt(q.a)+(q.u?' '+q.u:''))};$('#nb').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chk()}}}}
+function done(q,ok,right){const r=S.q[q.id]||{ok:0,bad:0,last:0,t:0};
+ if(ok){r.ok++;P.ok++;S.nuts++}else r.bad++;r.last=ok?1:0;r.t=Date.now();S.q[q.id]=r;save();
+ $('#hrow').remove();
+ const fb=$('#fb');fb.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?SQ:LI}<div><h3>${ok?'Верно! +1 орешек':'Замечание проверяющего'}</h3>${ok?'':'<p>Правильно: <b id="rt"></b></p>'}<p id="ex"></p><span class="ref" id="rf"></span></div></div>
+ <div class="row"><button class="btn" id="nx">${P.i+1<P.list.length?'Дальше →':'К вердикту Льва'}</button></div>`;
+ if(!ok)$('#rt').textContent=right;$('#ex').textContent=q.ex||'';$('#rf').textContent=q.r;
+ const nx=$('#nx');if(ok)nx.classList.add('okb');nx.onclick=()=>{P.i++;P.i<P.list.length?renderQ():finish()};try{nx.focus({preventScroll:true})}catch(e){}
+ nx.scrollIntoView({block:'nearest',behavior:'smooth'})}
+const VERD=[[90,3,'Принято без замечаний','var(--ok)',['Безупречно. Подписываю не глядя… ладно, глядя.','Вот это расчётчица. Следующий раздел открыт.']],
+ [75,2,'Принято с замечаниями','light-dark(#2f6fc0,#86bdff)',['Хорошо, но пару пунктов перечитай.','Почти идеально. Замечания — в разборе.']],
+ [60,1,'Принято условно','light-dark(#a86b00,#f4b83a)',['Пропускаю, но на три звезды ещё работать и работать.','Раздел открыт. Замечания лучше разобрать сразу.']],
+ [0,0,'Вернуть на доработку','var(--bad)',['Пока не приму. Перечитай пункты из замечаний — и снова ко мне.','Доработай и приходи. Белка подскажет пункты.']]];
+function finish(){view='res';const n=P.list.length,pct=Math.round(P.ok/n*100),v=VERD.find(x=>pct>=x[0]);let next='';
+ if(P.mode==='lv'){const L=LV[P.li],o=S.lv[L.id]||{best:0,stars:0};const was=unlocked(P.li+1);S.lv[L.id]={best:Math.max(o.best,pct),stars:Math.max(o.stars,v[1])};save();
+  if(P.li+1<LV.length&&!was&&unlocked(P.li+1))next=`<p>Открыт новый остров: <b>${LV[P.li+1].name}</b></p>`}
+ const line=v[4][Math.floor(Math.random()*v[4].length)];
+ app.innerHTML=`<div class="card res" style="margin-top:22px">
+  ${LI.replace('<svg','<svg class="lion"')}
+  <div><span class="stamp" style="--c:${v[3]}">${P.mode==='rep'?'Замечания разобраны':v[2]}</span></div>
+  ${P.mode==='lv'?`<div class="big" aria-label="${v[1]} из 3 звёзд">${stars(v[1])}</div>`:''}
+  <p style="font-size:20px;margin:6px 0"><b>${P.ok} из ${n}</b> · ${pct} %</p>
+  <p class="hint" style="font-size:16px">${P.mode==='rep'?(P.ok===n?'Все замечания закрыты.':'Неверные снова попадут в замечания.'):line}</p>${next}
+  <div class="row" style="justify-content:center"><button class="btn" id="again">${P.mode==='rep'?'Ещё замечания':'Пройти ещё раз'}</button><button class="btn ghost" id="tomap">На карту</button></div></div>`;
+ $('#tomap').onclick=renderMap;$('#again').onclick=()=>{if(P.mode==='rep'){repList().length?startRep():renderMap()}else start(P.li)};
+ window.scrollTo(0,0)}
+
+/* ---------- перенос ---------- */
+const sh=$('#sheet');let rstArm=false;
+function openSheet(){$('#exp').value='SP20:'+btoa(JSON.stringify(S));$('#imp').value='';$('#shM').textContent='';rstArm=false;$('#rst').textContent='Сбросить всё';sh.classList.add('on')}
+function closeSheet(){sh.classList.remove('on');if(view==='map')renderMap()}
+$('#shX').onclick=closeSheet;sh.onclick=e=>{if(e.target===sh)closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh.classList.contains('on'))closeSheet()});
+$('#cpy').onclick=()=>{const t=$('#exp');try{navigator.clipboard.writeText(t.value).then(()=>{$('#shM').textContent='Код скопирован.'},()=>{t.select();$('#shM').textContent='Выдели код и скопируй вручную.'})}catch(e){t.select();$('#shM').textContent='Выдели код и скопируй вручную.'}};
+$('#doImp').onclick=()=>{const raw=$('#imp').value.trim().replace(/^SP20:/,'');try{const o=clean(JSON.parse(atob(raw)));S=merge(S,o);save();$('#exp').value='SP20:'+btoa(JSON.stringify(S));$('#shM').textContent='Готово: прогресс объединён.'}catch(e){$('#shM').textContent='Не получилось прочитать код — проверь, что он скопирован целиком.'}};
+$('#rst').onclick=()=>{if(!rstArm){rstArm=true;$('#rst').textContent='Точно сбросить? Нажми ещё раз';return}S=blank();save();rstArm=false;$('#rst').textContent='Сбросить всё';$('#exp').value='SP20:'+btoa(JSON.stringify(S));$('#shM').textContent='Прогресс сброшен.'};
+
+renderMap();connect();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

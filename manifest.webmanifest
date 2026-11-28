@@ -1,0 +1,17 @@
+{
+  "name": "Тропа нагрузок · СП 20",
+  "short_name": "Тропа нагрузок",
+  "description": "Тренажёр по СП 20.13330 «Нагрузки и воздействия» с Белкой и Львом",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#8fd3f6",
+  "theme_color": "#8fd3f6",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
